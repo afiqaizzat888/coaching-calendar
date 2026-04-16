@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jadual Coaching</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: #f5f4ef;
+  color: #1a1a1a;
+  font-family: 'Georgia', serif;
+  min-height: 100vh;
+}
+
+/* HEADER */
+.hdr {
+  background: #1c2b3a;
+  padding: 18px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.hdr-left { display: flex; align-items: center; gap: 12px; }
+
+.hdr-icon {
+  width: 38px; height: 38px;
+  background: #e8a422;
+  border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+}
+
+.hdr-title {
+  font-size: 1.15rem;
+  color: #f0ede6;
+  letter-spacing: 0.2px;
+}
+
+.hdr-title small {
+  display: block;
+  font-size: 0.7rem;
+  color: #7a8fa0;
+  font-family: Verdana, sans-serif;
+  margin-top: 1px;
+}
+
+.hdr-stats { display: flex; gap: 10px; }
+
+.hpill {
+  background: #253545;
+  border-radius: 20px;
+  padding: 5px 14px;
+  font-size: 0.73rem;
+  font-family: Verdana, sans-serif;
+  color: #7a8fa0;
+}
+
+.hpill b { color: #e8a422; }
+
+/* TOOLBAR */
+.toolbar {
+  background: #fff;
+  border-bottom: 1px solid #e0ddd5;
+  padding: 11px 32px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nav-btn {
+  background: #f5f4ef;
+  border: 1px solid #ddd9d0;
+  color: #1c2b3a;
+  width: 32px; height: 32px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+}
+
+.nav-btn:hover { background: #1c2b3a; color: #f0ede6; border-color: #1c2b3a; }
+
+#monthLabel {
+  font-size: 1rem;
+  min-width: 190px;
+  text-align: center;
+  color: #1c2b3a;
+  font-weight: bold;
+}
+
+.today-btn {
+  background: transparent;
+  border: 1px solid #ddd9d0;
+  color: #7a8fa0;
+  padding: 5px 13px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-family: Verdana, sans-serif;
+  transition: all 0.15s;
+}
+
+.today-btn:hover { border-color: #1c2b3a; color: #1c2b3a; }
+
+.sp { flex: 1; }
+
+.view-info {
+  font-size: 0.72rem;
+  font-family: Verdana, sans-serif;
+  color: #aaa49a;
+  background: #f5f4ef;
+  border: 1px solid #e0ddd5;
+  border-radius: 7px;
+  padding: 5px 12px;
+}
+
+/* CALENDAR AREA */
+.cal-wrap { padding: 20px 32px; }
+
+.day-headers {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+.dh {
+  text-align: center;
+  font-size: 0.68rem;
+  font-family: Verdana, sans-serif;
+  font-weight: bold;
+  color: #aaa49a;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  padding: 5px 0;
+}
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+/* CELL */
+.cell {
+  background: #fff;
+  border: 1.5px solid #e0ddd5;
+  border-radius: 8px;
+  min-height: 130px;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  overflow: hidden;
+  position: relative;
+}
+
+.cell:hover {
+  border-color: #1c2b3a;
+  box-shadow: 0 2px 8px rgba(28,43,58,0.1);
+}
+
+.cell.other {
+  background: #f9f8f4;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.cell.today {
+  border-color: #e8a422;
+  background: #fffbf2;
+}
+
+.cell.has-session { border-left: 3px solid #e8a422; }
+
+.cell.today.has-session { border-left: 3px solid #e8a422; }
+
+/* Top of cell */
+.cell-top {
+  padding: 6px 8px 3px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.cell-num {
+  font-size: 0.78rem;
+  font-family: Verdana, sans-serif;
+  font-weight: bold;
+  color: #aaa49a;
+}
+
+.cell.today .cell-num {
+  background: #e8a422;
+  color: #fff;
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.68rem;
+}
+
+.session-count {
+  font-size: 0.6rem;
+  font-family: Verdana, sans-serif;
+  background: #1c2b3a;
+  color: #f0ede6;
+  padding: 1px 6px;
+  border-radius: 10px;
+}
+
+/* Sessions list inside cell */
+.cell-sessions {
+  padding: 2px 7px 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.cell-sessions::-webkit-scrollbar { width: 3px; }
+.cell-sessions::-webkit-scrollbar-thumb { background: #e0ddd5; border-radius: 2px; }
+
+.session-pill {
+  background: #f0f4f8;
+  border-left: 2px solid #1c2b3a;
+  border-radius: 0 4px 4px 0;
+  padding: 2px 6px;
+  font-size: 0.67rem;
+  font-family: Verdana, sans-serif;
+  color: #1c2b3a;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.session-pill .stime {
+  font-size: 0.6rem;
+  color: #e8a422;
+  font-weight: bold;
+  display: block;
+}
+
+.session-pill.status-done  { background: #f0faf4; border-left-color: #22c55e; }
+.session-pill.status-cancel { background: #fdf2f2; border-left-color: #ef4444; text-decoration: line-through; opacity: 0.7; }
+
+/* MODAL */
+.overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(28,43,58,0.55);
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.overlay.open { display: flex; }
+
+.modal {
+  background: #fff;
+  border-radius: 14px;
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+  animation: up 0.2s ease;
+}
+
+@keyframes up {
+  from { opacity:0; transform: translateY(14px); }
+  to   { opacity:1; transform: translateY(0); }
+}
+
+.modal::-webkit-scrollbar { width: 5px; }
+.modal::-webkit-scrollbar-thumb { background: #e0ddd5; }
+
+.mhdr {
+  padding: 20px 22px 14px;
+  border-bottom: 1px solid #e0ddd5;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.mdate { font-size: 1.1rem; color: #1c2b3a; }
+.mdate small {
+  display: block;
+  font-size: 0.7rem;
+  color: #aaa49a;
+  font-family: Verdana, sans-serif;
+  margin-top: 2px;
+}
+
+.mclose {
+  background: #f5f4ef;
+  border: 1px solid #e0ddd5;
+  color: #aaa49a;
+  width: 30px; height: 30px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 18px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.15s;
+}
+
+.mclose:hover { background: #ef4444; border-color: #ef4444; color: #fff; }
+
+/* SESSIONS INSIDE MODAL */
+.mbody { padding: 16px 22px; }
+
+.section-title {
+  font-size: 0.7rem;
+  font-family: Verdana, sans-serif;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #aaa49a;
+  margin-bottom: 8px;
+  margin-top: 14px;
+}
+
+.section-title:first-child { margin-top: 0; }
+
+/* Existing sessions list in modal */
+.session-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 4px; }
+
+.session-card {
+  background: #f5f4ef;
+  border: 1px solid #e0ddd5;
+  border-radius: 8px;
+  padding: 9px 12px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sc-left { flex: 1; }
+
+.sc-time {
+  font-size: 0.7rem;
+  font-family: Verdana, sans-serif;
+  color: #e8a422;
+  font-weight: bold;
+  margin-bottom: 2px;
+}
+
+.sc-name {
+  font-size: 0.82rem;
+  color: #1c2b3a;
+  font-weight: bold;
+}
+
+.sc-note {
+  font-size: 0.72rem;
+  font-family: Verdana, sans-serif;
+  color: #7a8fa0;
+  margin-top: 2px;
+}
+
+.sc-actions { display: flex; gap: 4px; flex-shrink: 0; }
+
+.sc-btn {
+  background: #fff;
+  border: 1px solid #e0ddd5;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 0.68rem;
+  font-family: Verdana, sans-serif;
+  padding: 3px 7px;
+  color: #7a8fa0;
+  transition: all 0.15s;
+}
+
+.sc-btn:hover { background: #1c2b3a; color: #f0ede6; border-color: #1c2b3a; }
+.sc-btn.done-btn:hover  { background: #22c55e; border-color: #22c55e; color: #fff; }
+.sc-btn.cancel-btn:hover { background: #ef4444; border-color: #ef4444; color: #fff; }
+.sc-btn.done-btn.active  { background: #22c55e; border-color: #22c55e; color: #fff; }
+.sc-btn.cancel-btn.active { background: #ef4444; border-color: #ef4444; color: #fff; }
+
+/* ADD NEW SESSION FORM */
+.add-form {
+  background: #f5f4ef;
+  border: 1.5px dashed #ccc9c0;
+  border-radius: 10px;
+  padding: 14px;
+  margin-top: 10px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.form-row.full { grid-template-columns: 1fr; }
+
+.flabel {
+  font-size: 0.68rem;
+  font-family: Verdana, sans-serif;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: #aaa49a;
+  margin-bottom: 4px;
+  display: block;
+}
+
+input[type=text], input[type=time], textarea, select {
+  background: #fff;
+  border: 1px solid #ddd9d0;
+  border-radius: 6px;
+  color: #1c2b3a;
+  font-family: Verdana, sans-serif;
+  font-size: 0.8rem;
+  padding: 7px 10px;
+  width: 100%;
+  transition: border-color 0.15s;
+}
+
+input:focus, textarea:focus, select:focus { outline: none; border-color: #1c2b3a; }
+textarea { resize: vertical; min-height: 60px; line-height: 1.5; }
+
+.btn-add {
+  background: #1c2b3a;
+  border: none;
+  color: #f0ede6;
+  padding: 8px 18px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-family: Verdana, sans-serif;
+  font-weight: bold;
+  transition: background 0.15s;
+  width: 100%;
+  margin-top: 4px;
+}
+
+.btn-add:hover { background: #2d4459; }
+
+.mfooter {
+  padding: 8px 22px 18px;
+  border-top: 1px solid #e0ddd5;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.mfooter-note {
+  font-size: 0.68rem;
+  font-family: Verdana, sans-serif;
+  color: #ccc9c0;
+}
+
+.btn-close-modal {
+  background: transparent;
+  border: 1px solid #ddd9d0;
+  color: #7a8fa0;
+  padding: 7px 16px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-family: Verdana, sans-serif;
+  transition: all 0.15s;
+}
+
+.btn-close-modal:hover { border-color: #1c2b3a; color: #1c2b3a; }
+
+/* SIDEBAR */
+.layout { display: grid; grid-template-columns: 1fr 230px; }
+
+.sidebar {
+  border-left: 1.5px solid #e0ddd5;
+  padding: 20px 16px;
+  background: #fff;
+}
+
+.stitle {
+  font-size: 0.75rem;
+  font-family: Verdana, sans-serif;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #1c2b3a;
+  margin-bottom: 12px;
+}
+
+.scard {
+  background: #f5f4ef;
+  border: 1px solid #e0ddd5;
+  border-radius: 9px;
+  padding: 12px;
+  margin-bottom: 9px;
+}
+
+.scard h4 {
+  font-size: 0.65rem;
+  font-family: Verdana, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: #aaa49a;
+  margin-bottom: 5px;
+}
+
+.snum { font-size: 1.6rem; color: #1c2b3a; line-height: 1; }
+.ssub { font-size: 0.68rem; font-family: Verdana, sans-serif; color: #aaa49a; margin-top: 2px; }
+
+hr.div { border: none; border-top: 1px solid #e0ddd5; margin: 14px 0; }
+
+.upcoming-list { display: flex; flex-direction: column; gap: 6px; }
+
+.up-item {
+  background: #f5f4ef;
+  border: 1px solid #e0ddd5;
+  border-left: 2px solid #e8a422;
+  border-radius: 0 7px 7px 0;
+  padding: 8px 10px;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+
+.up-item:hover { border-right-color: #1c2b3a; border-top-color: #1c2b3a; border-bottom-color: #1c2b3a; }
+
+.up-date { font-size: 0.65rem; font-family: Verdana, sans-serif; color: #aaa49a; }
+.up-name { font-size: 0.78rem; color: #1c2b3a; font-weight: bold; margin-top: 1px; }
+.up-time { font-size: 0.65rem; font-family: Verdana, sans-serif; color: #e8a422; font-weight: bold; }
+
+.sbtn-full {
+  display: block; width: 100%;
+  background: #f5f4ef;
+  border: 1px solid #e0ddd5;
+  color: #7a8fa0;
+  padding: 8px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 0.73rem;
+  font-family: Verdana, sans-serif;
+  margin-bottom: 6px;
+  transition: all 0.15s;
+  text-align: center;
+}
+
+.sbtn-full:hover { border-color: #1c2b3a; color: #1c2b3a; }
+.sbtn-full.danger:hover { border-color: #ef4444; color: #ef4444; }
+
+/* TOAST */
+.toast {
+  position: fixed;
+  bottom: 20px; right: 20px;
+  background: #1c2b3a;
+  color: #f0ede6;
+  padding: 9px 16px;
+  border-radius: 9px;
+  font-size: 0.75rem;
+  font-family: Verdana, sans-serif;
+  font-weight: bold;
+  z-index: 999;
+  opacity: 0;
+  transform: translateY(40px);
+  transition: all 0.25s;
+}
+
+.toast.show { opacity: 1; transform: translateY(0); }
+
+.empty-state {
+  text-align: center;
+  padding: 12px 0;
+  font-size: 0.73rem;
+  font-family: Verdana, sans-serif;
+  color: #ccc9c0;
+}
+
+@media (max-width: 860px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+  .cal-wrap { padding: 12px 10px; }
+  .toolbar, .hdr { padding-left: 14px; padding-right: 14px; }
+  .cell { min-height: 90px; }
+  .form-row { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-left">
+    <div class="hdr-icon">&#128203;</div>
+    <div class="hdr-title">
+      Jadual Coaching
+      <small>Klik mana-mana tarikh untuk tambah sesi</small>
+    </div>
+  </div>
+  <div class="hdr-stats">
+    <div class="hpill">Bulan ini: <b id="hTotal">0</b> sesi</div>
+    <div class="hpill">Selesai: <b id="hDone">0</b></div>
+  </div>
+</div>
+
+<div class="toolbar">
+  <button class="nav-btn" onclick="changeMonth(-1)">&#8249;</button>
+  <div id="monthLabel"></div>
+  <button class="nav-btn" onclick="changeMonth(1)">&#8250;</button>
+  <button class="today-btn" onclick="goToday()">Hari Ini</button>
+  <div class="sp"></div>
+  <div class="view-info">&#128197; Klik kotak &#8594; tambah sesi</div>
+</div>
+
+<div class="layout">
+  <div class="cal-wrap">
+    <div class="day-headers">
+      <div class="dh">Ahad</div>
+      <div class="dh">Isnin</div>
+      <div class="dh">Selasa</div>
+      <div class="dh">Rabu</div>
+      <div class="dh">Khamis</div>
+      <div class="dh">Jumaat</div>
+      <div class="dh">Sabtu</div>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+  </div>
+
+  <div class="sidebar">
+    <div class="stitle">&#128200; Bulan Ini</div>
+
+    <div class="scard">
+      <h4>Jumlah Sesi</h4>
+      <div class="snum" id="sTotal">0</div>
+      <div class="ssub" id="sTotalSub">sesi dijadualkan</div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div class="scard">
+        <h4>Selesai</h4>
+        <div class="snum" style="color:#22c55e;font-size:1.3rem" id="sDone">0</div>
+      </div>
+      <div class="scard">
+        <h4>Batal</h4>
+        <div class="snum" style="color:#ef4444;font-size:1.3rem" id="sCancel">0</div>
+      </div>
+    </div>
+
+    <hr class="div">
+    <div class="stitle">&#9200; Sesi Akan Datang</div>
+    <div class="upcoming-list" id="upcomingList"></div>
+
+    <hr class="div">
+    <button class="sbtn-full" onclick="exportData()">&#128190; Export JSON</button>
+    <button class="sbtn-full danger" onclick="clearMonth()">&#128465; Clear Bulan Ini</button>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="mhdr">
+      <div class="mdate" id="mTitle">
+        &#8212;
+        <small>Sesi coaching</small>
+      </div>
+      <button class="mclose" onclick="closeModal()">&#215;</button>
+    </div>
+
+    <div class="mbody">
+
+      <!-- Existing sessions -->
+      <div class="section-title">Sesi Hari Ini</div>
+      <div class="session-list" id="sessionList">
+        <div class="empty-state">Tiada sesi lagi. Tambah di bawah.</div>
+      </div>
+
+      <!-- Add new session form -->
+      <div class="section-title" style="margin-top:16px">Tambah Sesi Baru</div>
+      <div class="add-form">
+        <div class="form-row">
+          <div>
+            <label class="flabel">Nama Pemain / Peserta</label>
+            <input type="text" id="fName" placeholder="cth: Ahmad, Team A...">
+          </div>
+          <div>
+            <label class="flabel">Waktu</label>
+            <input type="time" id="fTime">
+          </div>
+        </div>
+        <div class="form-row full">
+          <div>
+            <label class="flabel">Fokus / Nota Sesi</label>
+            <textarea id="fNote" rows="3" placeholder="cth: Latihan serve, taktik pertahanan, conditioning..."></textarea>
+          </div>
+        </div>
+        <div class="form-row">
+          <div>
+            <label class="flabel">Lokasi</label>
+            <input type="text" id="fLocation" placeholder="cth: Court A, Dewan...">
+          </div>
+          <div>
+            <label class="flabel">Tempoh (minit)</label>
+            <input type="text" id="fDuration" placeholder="cth: 60">
+          </div>
+        </div>
+        <button class="btn-add" onclick="addSession()">+ Tambah Sesi</button>
+      </div>
+
+    </div>
+
+    <div class="mfooter">
+      <span class="mfooter-note">Ctrl+Enter untuk tambah cepat</span>
+      <button class="btn-close-modal" onclick="closeModal()">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var STORE  = 'jadualCoaching_v1';
+var MONTHS = ['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
+var DAYS   = ['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'];
+
+var now  = new Date();
+var curY = now.getFullYear();
+var curM = now.getMonth();
+var selKey = null;
+
+function load() {
+  try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch(e) { return {}; }
+}
+
+function save(d) {
+  try { localStorage.setItem(STORE, JSON.stringify(d)); } catch(e) {}
+}
+
+function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+function makeKey(y, m, d) { return y + '-' + pad(m + 1) + '-' + pad(d); }
+
+function render() {
+  document.getElementById('monthLabel').textContent = MONTHS[curM] + ' ' + curY;
+
+  var grid = document.getElementById('calGrid');
+  grid.innerHTML = '';
+
+  var data      = load();
+  var firstDay  = new Date(curY, curM, 1).getDay();
+  var daysInMon = new Date(curY, curM + 1, 0).getDate();
+  var prevDays  = new Date(curY, curM, 0).getDate();
+  var todayKey  = makeKey(now.getFullYear(), now.getMonth(), now.getDate());
+
+  for (var i = firstDay - 1; i >= 0; i--) {
+    grid.appendChild(buildCell(prevDays - i, true, null, null));
+  }
+
+  for (var d = 1; d <= daysInMon; d++) {
+    var k = makeKey(curY, curM, d);
+    grid.appendChild(buildCell(d, false, k, data[k] || null, k === todayKey));
+  }
+
+  var total = grid.children.length;
+  var rem   = total % 7 === 0 ? 0 : 7 - (total % 7);
+  for (var j = 1; j <= rem; j++) {
+    grid.appendChild(buildCell(j, true, null, null));
+  }
+
+  updateSidebar(data);
+}
+
+function buildCell(day, isOther, k, dayData, isToday) {
+  var cell = document.createElement('div');
+  cell.className = 'cell' + (isOther ? ' other' : '') + (isToday ? ' today' : '');
+
+  var sessions = (dayData && dayData.sessions) ? dayData.sessions : [];
+  if (sessions.length) cell.classList.add('has-session');
+
+  // Top row
+  var top = document.createElement('div');
+  top.className = 'cell-top';
+
+  var num = document.createElement('div');
+  num.className = 'cell-num';
+  num.textContent = day;
+  top.appendChild(num);
+
+  if (sessions.length) {
+    var cnt = document.createElement('span');
+    cnt.className = 'session-count';
+    cnt.textContent = sessions.length + (sessions.length > 1 ? ' sesi' : ' sesi');
+    top.appendChild(cnt);
+  }
+
+  cell.appendChild(top);
+
+  // Sessions
+  if (sessions.length) {
+    var sl = document.createElement('div');
+    sl.className = 'cell-sessions';
+
+    var sorted = sessions.slice().sort(function(a, b) {
+      return (a.time || '').localeCompare(b.time || '');
+    });
+
+    for (var i = 0; i < sorted.length; i++) {
+      var s  = sorted[i];
+      var sp = document.createElement('div');
+      sp.className = 'session-pill' + (s.status === 'done' ? ' status-done' : '') + (s.status === 'cancel' ? ' status-cancel' : '');
+
+      var html = '';
+      if (s.time) html += '<span class="stime">' + s.time + (s.duration ? ' &#183; ' + s.duration + 'min' : '') + '</span>';
+      html += escHtml(s.name || 'Tanpa nama');
+      if (s.note) html += '<br><span style="color:#7a8fa0;font-size:0.6rem">' + escHtml(s.note) + '</span>';
+
+      sp.innerHTML = html;
+      sl.appendChild(sp);
+    }
+
+    cell.appendChild(sl);
+  }
+
+  if (k && !isOther) {
+    (function(capturedKey) {
+      cell.addEventListener('click', function() { openModal(capturedKey); });
+    })(k);
+  }
+
+  return cell;
+}
+
+function escHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function openModal(k) {
+  selKey = k;
+  var parts = k.split('-');
+  var y = parseInt(parts[0], 10);
+  var m = parseInt(parts[1], 10) - 1;
+  var d = parseInt(parts[2], 10);
+  var dt = new Date(y, m, d);
+
+  document.getElementById('mTitle').innerHTML =
+    DAYS[dt.getDay()] + ', ' + d + ' ' + MONTHS[m] + ' ' + y +
+    '<small>Sesi coaching</small>';
+
+  // Clear form
+  document.getElementById('fName').value     = '';
+  document.getElementById('fTime').value     = '';
+  document.getElementById('fNote').value     = '';
+  document.getElementById('fLocation').value = '';
+  document.getElementById('fDuration').value = '';
+
+  renderSessionList(k);
+
+  document.getElementById('overlay').className = 'overlay open';
+  setTimeout(function() {
+    var el = document.getElementById('fName');
+    if (el) el.focus();
+  }, 80);
+}
+
+function renderSessionList(k) {
+  var data     = load();
+  var sessions = (data[k] && data[k].sessions) ? data[k].sessions : [];
+  var list     = document.getElementById('sessionList');
+  list.innerHTML = '';
+
+  if (!sessions.length) {
+    list.innerHTML = '<div class="empty-state">Tiada sesi lagi. Tambah di bawah.</div>';
+    return;
+  }
+
+  var sorted = sessions.slice().sort(function(a, b) {
+    return (a.time || '').localeCompare(b.time || '');
+  });
+
+  for (var i = 0; i < sorted.length; i++) {
+    (function(s) {
+      var card = document.createElement('div');
+      card.className = 'session-card';
+
+      var left = document.createElement('div');
+      left.className = 'sc-left';
+
+      if (s.time) {
+        var tDiv = document.createElement('div');
+        tDiv.className = 'sc-time';
+        tDiv.textContent = s.time + (s.duration ? '  \u00b7  ' + s.duration + ' min' : '') + (s.location ? '  \u00b7  ' + s.location : '');
+        left.appendChild(tDiv);
+      }
+
+      var nDiv = document.createElement('div');
+      nDiv.className = 'sc-name';
+      nDiv.textContent = s.name || 'Tanpa nama';
+      left.appendChild(nDiv);
+
+      if (s.note) {
+        var noteDiv = document.createElement('div');
+        noteDiv.className = 'sc-note';
+        noteDiv.textContent = s.note;
+        left.appendChild(noteDiv);
+      }
+
+      card.appendChild(left);
+
+      var actions = document.createElement('div');
+      actions.className = 'sc-actions';
+
+      var doneBtn = document.createElement('button');
+      doneBtn.className = 'sc-btn done-btn' + (s.status === 'done' ? ' active' : '');
+      doneBtn.textContent = s.status === 'done' ? 'Selesai' : 'Selesai';
+      doneBtn.addEventListener('click', function() { toggleStatus(k, s.id, 'done'); });
+
+      var cancelBtn = document.createElement('button');
+      cancelBtn.className = 'sc-btn cancel-btn' + (s.status === 'cancel' ? ' active' : '');
+      cancelBtn.textContent = 'Batal';
+      cancelBtn.addEventListener('click', function() { toggleStatus(k, s.id, 'cancel'); });
+
+      var delBtn = document.createElement('button');
+      delBtn.textContent = '\u00d7';
+      delBtn.className = 'sc-btn';
+      delBtn.addEventListener('click', function() { deleteSession(k, s.id); });
+
+      actions.appendChild(doneBtn);
+      actions.appendChild(cancelBtn);
+      actions.appendChild(delBtn);
+      card.appendChild(actions);
+
+      list.appendChild(card);
+    })(sorted[i]);
+  }
+}
+
+function addSession() {
+  if (!selKey) return;
+  var name     = document.getElementById('fName').value.trim();
+  var time     = document.getElementById('fTime').value;
+  var note     = document.getElementById('fNote').value.trim();
+  var location = document.getElementById('fLocation').value.trim();
+  var duration = document.getElementById('fDuration').value.trim();
+
+  if (!name && !note) {
+    showToast('Isi sekurang-kurangnya nama pemain.');
+    return;
+  }
+
+  var data = load();
+  if (!data[selKey]) data[selKey] = { sessions: [] };
+  if (!data[selKey].sessions) data[selKey].sessions = [];
+
+  data[selKey].sessions.push({
+    id:       Date.now() + Math.random(),
+    name:     name,
+    time:     time,
+    note:     note,
+    location: location,
+    duration: duration,
+    status:   null
+  });
+
+  save(data);
+
+  document.getElementById('fName').value     = '';
+  document.getElementById('fTime').value     = '';
+  document.getElementById('fNote').value     = '';
+  document.getElementById('fLocation').value = '';
+  document.getElementById('fDuration').value = '';
+
+  renderSessionList(selKey);
+  render();
+  showToast('Sesi ditambah!');
+  document.getElementById('fName').focus();
+}
+
+function toggleStatus(k, id, status) {
+  var data = load();
+  if (!data[k] || !data[k].sessions) return;
+  for (var i = 0; i < data[k].sessions.length; i++) {
+    if (data[k].sessions[i].id === id) {
+      data[k].sessions[i].status = (data[k].sessions[i].status === status) ? null : status;
+      break;
+    }
+  }
+  save(data);
+  renderSessionList(k);
+  render();
+}
+
+function deleteSession(k, id) {
+  if (!confirm('Padam sesi ini?')) return;
+  var data = load();
+  if (!data[k] || !data[k].sessions) return;
+  data[k].sessions = data[k].sessions.filter(function(s) { return s.id !== id; });
+  if (!data[k].sessions.length) delete data[k];
+  save(data);
+  renderSessionList(k);
+  render();
+  showToast('Sesi dipadam.');
+}
+
+function closeModal() {
+  document.getElementById('overlay').className = 'overlay';
+  selKey = null;
+}
+
+document.getElementById('overlay').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+function changeMonth(dir) {
+  curM += dir;
+  if (curM > 11) { curM = 0; curY++; }
+  if (curM < 0)  { curM = 11; curY--; }
+  render();
+}
+
+function goToday() {
+  curY = now.getFullYear();
+  curM = now.getMonth();
+  render();
+}
+
+function updateSidebar(data) {
+  var pre     = curY + '-' + pad(curM + 1);
+  var allKeys = Object.keys(data);
+  var total = 0, done = 0, cancel = 0;
+  var upcoming = [];
+
+  var todayKey = makeKey(now.getFullYear(), now.getMonth(), now.getDate());
+
+  for (var i = 0; i < allKeys.length; i++) {
+    var k = allKeys[i];
+    if (k.indexOf(pre) !== 0) continue;
+    var sessions = (data[k] && data[k].sessions) ? data[k].sessions : [];
+    for (var j = 0; j < sessions.length; j++) {
+      total++;
+      if (sessions[j].status === 'done')   done++;
+      if (sessions[j].status === 'cancel') cancel++;
+      if (k >= todayKey && sessions[j].status !== 'cancel') {
+        upcoming.push({ key: k, s: sessions[j] });
+      }
+    }
+  }
+
+  document.getElementById('hTotal').textContent    = total;
+  document.getElementById('hDone').textContent     = done;
+  document.getElementById('sTotal').textContent    = total;
+  document.getElementById('sTotalSub').textContent = total === 1 ? 'sesi dijadualkan' : 'sesi dijadualkan';
+  document.getElementById('sDone').textContent     = done;
+  document.getElementById('sCancel').textContent   = cancel;
+
+  upcoming.sort(function(a, b) {
+    if (a.key !== b.key) return a.key.localeCompare(b.key);
+    return (a.s.time || '').localeCompare(b.s.time || '');
+  });
+  upcoming = upcoming.slice(0, 6);
+
+  var ul = document.getElementById('upcomingList');
+  ul.innerHTML = '';
+
+  if (!upcoming.length) {
+    ul.innerHTML = '<div class="empty-state">Tiada sesi akan datang</div>';
+  } else {
+    for (var u = 0; u < upcoming.length; u++) {
+      (function(item) {
+        var p    = item.key.split('-');
+        var d2   = parseInt(p[2], 10);
+        var m2   = parseInt(p[1], 10) - 1;
+        var div  = document.createElement('div');
+        div.className = 'up-item';
+
+        var dDiv = document.createElement('div'); dDiv.className = 'up-date'; dDiv.textContent = DAYS[new Date(parseInt(p[0]),m2,d2).getDay()] + ', ' + d2 + ' ' + MONTHS[m2];
+        var nDiv = document.createElement('div'); nDiv.className = 'up-name'; nDiv.textContent = item.s.name || 'Tanpa nama';
+        var tDiv = document.createElement('div'); tDiv.className = 'up-time'; tDiv.textContent = item.s.time || 'Waktu tidak ditetapkan';
+
+        div.appendChild(dDiv);
+        div.appendChild(nDiv);
+        div.appendChild(tDiv);
+        div.addEventListener('click', function() { openModal(item.key); });
+        ul.appendChild(div);
+      })(upcoming[u]);
+    }
+  }
+}
+
+function clearMonth() {
+  if (!confirm('Padam semua sesi ' + MONTHS[curM] + ' ' + curY + '?')) return;
+  var data = load();
+  var pre  = curY + '-' + pad(curM + 1);
+  var keys = Object.keys(data);
+  for (var i = 0; i < keys.length; i++) {
+    if (keys[i].indexOf(pre) === 0) delete data[keys[i]];
+  }
+  save(data);
+  render();
+  showToast('Data bulan ini dipadam.');
+}
+
+function exportData() {
+  var data = load();
+  var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  var a    = document.createElement('a');
+  a.href   = URL.createObjectURL(blob);
+  a.download = 'jadual-coaching-' + curY + '-' + pad(curM + 1) + '.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show';
+  setTimeout(function() { t.className = 'toast'; }, 2200);
+}
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') closeModal();
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && selKey) {
+    e.preventDefault();
+    addSession();
+  }
+});
+
+render();
+</script>
+</body>
+</html>
